@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEGOV(IE) — Conectamos Segovia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C8102E; --cream: #F2EDE4; --dark: #1A1A18;
+    --warm-gray: #8A8070; --light-gray: #E5E0D6; --gold: #C49A3C;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Source Sans 3',sans-serif; background:var(--cream); color:var(--dark); overflow-x:hidden; }
+
+  /* TOP BAR */
+  .top-bar { background:var(--dark); padding:8px 48px; display:flex; justify-content:space-between; align-items:center; }
+  .lang-toggle { display:flex; align-items:center; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:40px; padding:3px; gap:2px; }
+  .lang-btn { background:transparent; border:none; color:rgba(255,255,255,0.45); font-family:'Source Sans 3',sans-serif; font-size:0.82rem; font-weight:600; letter-spacing:0.08em; padding:5px 14px; border-radius:30px; cursor:pointer; transition:all 0.25s; }
+  .lang-btn.active { background:var(--red); color:white; }
+  .lang-btn:hover:not(.active) { color:white; }
+  .top-bar-right { display:flex; align-items:center; gap:8px; }
+  .a11y-label { color:rgba(255,255,255,0.45); font-size:0.8rem; }
+  .a11y-btn { background:transparent; border:1px solid rgba(255,255,255,0.18); color:rgba(255,255,255,0.6); padding:4px 11px; font-size:0.8rem; border-radius:4px; cursor:pointer; font-family:'Source Sans 3',sans-serif; transition:all 0.2s; }
+  .a11y-btn:hover { background:rgba(255,255,255,0.1); color:white; }
+  .a11y-btn.active { background:var(--red); border-color:var(--red); color:white; }
+
+  /* NAV */
+  nav { position:sticky; top:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:18px 48px; background:rgba(242,237,228,0.95); backdrop-filter:blur(12px); border-bottom:1px solid rgba(200,16,46,0.12); }
+  .nav-logo { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:900; letter-spacing:-0.02em; color:var(--red); }
+  .nav-logo span { color:var(--dark); }
+  .nav-links { display:flex; gap:32px; list-style:none; }
+  .nav-links a { text-decoration:none; font-size:1rem; font-weight:600; color:var(--dark); transition:color 0.2s; }
+  .nav-links a:hover { color:var(--red); }
+  .nav-cta { background:var(--red); color:white !important; padding:10px 24px; border-radius:4px; }
+  .nav-cta:hover { background:#a00c23 !important; }
+
+  /* HERO */
+  .hero { min-height:91vh; display:grid; grid-template-columns:1fr 1fr; position:relative; overflow:hidden; }
+  .hero-left { display:flex; flex-direction:column; justify-content:center; padding:80px 64px 80px 80px; position:relative; z-index:2; }
+  .hero-eyebrow { font-size:0.85rem; font-weight:600; letter-spacing:0.2em; text-transform:uppercase; color:var(--red); margin-bottom:20px; opacity:0; animation:fadeUp 0.7s ease 0.1s forwards; }
+  .hero-title { font-family:'Playfair Display',serif; font-size:clamp(3.2rem,5.5vw,5.8rem); font-weight:900; line-height:1.0; letter-spacing:-0.03em; color:var(--dark); margin-bottom:28px; opacity:0; animation:fadeUp 0.7s ease 0.2s forwards; }
+  .hero-title .accent { color:var(--red); }
+  .hero-subtitle { font-size:1.2rem; font-weight:300; line-height:1.7; color:var(--warm-gray); max-width:440px; margin-bottom:48px; opacity:0; animation:fadeUp 0.7s ease 0.35s forwards; }
+  .hero-buttons { display:flex; gap:16px; flex-wrap:wrap; opacity:0; animation:fadeUp 0.7s ease 0.5s forwards; }
+  .btn-primary { background:var(--red); color:white; padding:18px 40px; font-size:1.1rem; font-weight:600; border:none; border-radius:6px; cursor:pointer; text-decoration:none; display:inline-block; transition:transform 0.2s,box-shadow 0.2s; }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(200,16,46,0.3); }
+  .btn-secondary { background:transparent; color:var(--dark); padding:18px 40px; font-size:1.1rem; font-weight:600; border:2px solid var(--dark); border-radius:6px; cursor:pointer; text-decoration:none; display:inline-block; transition:all 0.2s; }
+  .btn-secondary:hover { background:var(--dark); color:var(--cream); }
+  .hero-right { position:relative; overflow:hidden; }
+  .hero-image-container { position:absolute; inset:0; opacity:0; animation:fadeIn 1s ease 0.4s forwards; }
+  .hero-image-container img { width:100%; height:100%; object-fit:cover; }
+  .hero-image-overlay { position:absolute; inset:0; background:linear-gradient(to right, var(--cream) 0%, transparent 30%); }
+  .hero-stamp { position:absolute; bottom:60px; right:60px; width:140px; height:140px; background:var(--red); border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:white; font-weight:700; font-size:0.8rem; letter-spacing:0.08em; text-transform:uppercase; line-height:1.4; z-index:3; opacity:0; animation:fadeIn 0.8s ease 0.8s forwards; box-shadow:0 4px 20px rgba(200,16,46,0.4); }
+  .hero-stamp .stamp-num { font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:900; line-height:1; display:block; }
+  .scroll-hint { position:absolute; bottom:32px; left:80px; display:flex; align-items:center; gap:12px; font-size:0.8rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--warm-gray); opacity:0; animation:fadeIn 1s ease 1.2s forwards; }
+  .scroll-line { width:40px; height:1px; background:var(--warm-gray); animation:scrollPulse 2s ease-in-out 1.5s infinite; }
+
+  /* STATS */
+  .stats-strip { background:var(--red); padding:60px 80px; display:grid; grid-template-columns:repeat(4,1fr); gap:20px; text-align:center; }
+  .stat-number { font-family:'Playfair Display',serif; font-size:3.5rem; font-weight:900; color:white; line-height:1; margin-bottom:8px; }
+  .stat-label { font-size:0.9rem; color:rgba(255,255,255,0.7); font-weight:400; letter-spacing:0.05em; text-transform:uppercase; }
+
+  /* PROBLEM */
+  .section-problem { background:var(--dark); padding:100px 80px; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+  .section-label { font-size:0.75rem; letter-spacing:0.22em; text-transform:uppercase; font-weight:600; color:var(--red); margin-bottom:20px; display:block; }
+  .section-title { font-family:'Playfair Display',serif; font-size:clamp(2.4rem,3.8vw,3.6rem); font-weight:700; line-height:1.1; letter-spacing:-0.02em; }
+  .section-title.light { color:white; }
+  .section-title.dark  { color:var(--dark); }
+  .problem-right { display:flex; flex-direction:column; gap:28px; }
+  .problem-card { background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-left:3px solid var(--red); padding:28px 32px; border-radius:0 8px 8px 0; }
+  .problem-card p { font-size:1.05rem; color:rgba(255,255,255,0.75); line-height:1.7; font-weight:300; }
+  .problem-card strong { color:white; font-weight:600; }
+
+  /* HOW */
+  .section-how { padding:120px 80px; background:var(--cream); }
+  .section-header { text-align:center; margin-bottom:80px; }
+  .section-header p { font-size:1.1rem; color:var(--warm-gray); font-weight:300; margin-top:12px; }
+  .steps-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:40px; max-width:1100px; margin:0 auto; }
+  .step-card { position:relative; padding:48px 36px; background:white; border-radius:12px; box-shadow:0 2px 20px rgba(0,0,0,0.06); transition:transform 0.3s,box-shadow 0.3s; }
+  .step-card:hover { transform:translateY(-6px); box-shadow:0 12px 40px rgba(0,0,0,0.1); }
+  .step-number { font-family:'Playfair Display',serif; font-size:5rem; font-weight:900; color:rgba(200,16,46,0.08); line-height:1; position:absolute; top:16px; right:24px; }
+  .step-icon { font-size:2.4rem; margin-bottom:20px; display:block; }
+  .step-card h3 { font-family:'Playfair Display',serif; font-size:1.5rem; font-weight:700; color:var(--dark); margin-bottom:14px; }
+  .step-card p { font-size:1rem; color:var(--warm-gray); line-height:1.7; font-weight:300; }
+
+  /* EVENTS */
+  .section-events { padding:120px 80px; background:var(--light-gray); }
+  .events-header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:56px; }
+  .events-header a { color:var(--red); text-decoration:none; font-weight:600; font-size:1rem; display:flex; align-items:center; gap:8px; transition:gap 0.2s; }
+  .events-header a:hover { gap:14px; }
+  .events-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; }
+  .event-card { background:white; border-radius:12px; overflow:hidden; box-shadow:0 2px 16px rgba(0,0,0,0.06); transition:transform 0.3s,box-shadow 0.3s; cursor:pointer; }
+  .event-card:hover { transform:translateY(-4px); box-shadow:0 12px 36px rgba(0,0,0,0.1); }
+  .event-header-bar { padding:20px 28px; display:flex; justify-content:space-between; align-items:center; }
+  .event-date { color:white; font-weight:700; font-size:1rem; }
+  .event-badge { background:rgba(255,255,255,0.2); color:white; font-size:0.75rem; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; padding:4px 12px; border-radius:20px; }
+  .event-body { padding:28px; }
+  .event-body h3 { font-family:'Playfair Display',serif; font-size:1.3rem; font-weight:700; color:var(--dark); margin-bottom:10px; line-height:1.3; }
+  .event-body p { font-size:0.95rem; color:var(--warm-gray); line-height:1.6; margin-bottom:20px; font-weight:300; }
+  .event-meta { display:flex; gap:18px; font-size:0.85rem; color:var(--warm-gray); }
+  .event-footer { padding:16px 28px; border-top:1px solid var(--light-gray); display:flex; justify-content:space-between; align-items:center; }
+  .event-spots { font-size:0.85rem; color:var(--warm-gray); }
+  .event-spots strong { color:var(--red); }
+  .event-join-btn { background:var(--red); color:white; border:none; padding:10px 20px; border-radius:6px; font-size:0.9rem; font-weight:600; cursor:pointer; font-family:'Source Sans 3',sans-serif; transition:background 0.2s; }
+  .event-join-btn:hover { background:#a00c23; }
+
+  /* JOIN */
+  .section-join { background:var(--dark); padding:100px 80px; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+  .join-left p { font-size:1.1rem; color:rgba(255,255,255,0.6); line-height:1.7; font-weight:300; margin:20px 0 36px; }
+  .join-type-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .join-card { border:2px solid rgba(255,255,255,0.1); border-radius:10px; padding:28px 24px; cursor:pointer; transition:all 0.3s; }
+  .join-card:hover { border-color:var(--red); background:rgba(200,16,46,0.08); }
+  .join-card-icon { font-size:2rem; margin-bottom:12px; display:block; }
+  .join-card h4 { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:700; color:white; margin-bottom:8px; }
+  .join-card p { font-size:0.9rem; color:rgba(255,255,255,0.5); line-height:1.5; }
+  .join-right { background:white; border-radius:16px; padding:48px 44px; }
+  .join-right h3 { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; color:var(--dark); margin-bottom:8px; }
+  .join-right > p { color:var(--warm-gray); font-size:1rem; margin-bottom:32px; font-weight:300; }
+  .form-group { margin-bottom:20px; }
+  .form-group label { display:block; font-weight:600; font-size:0.9rem; color:var(--dark); margin-bottom:8px; }
+  .form-group input, .form-group select { width:100%; padding:14px 16px; border:2px solid var(--light-gray); border-radius:8px; font-size:1rem; font-family:'Source Sans 3',sans-serif; color:var(--dark); background:var(--cream); transition:border-color 0.2s; -webkit-appearance:none; }
+  .form-group input:focus, .form-group select:focus { outline:none; border-color:var(--red); }
+  .form-submit { width:100%; background:var(--red); color:white; border:none; padding:16px; font-size:1.1rem; font-weight:600; font-family:'Source Sans 3',sans-serif; border-radius:8px; cursor:pointer; transition:background 0.2s,transform 0.2s; margin-top:8px; }
+  .form-submit:hover { background:#a00c23; transform:translateY(-1px); }
+
+  /* FOOTER */
+  footer { background:#111110; padding:64px 80px 40px; }
+  .footer-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:48px; padding-bottom:48px; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .footer-brand .nav-logo { font-size:2rem; }
+  .footer-brand p { color:rgba(255,255,255,0.4); font-size:0.9rem; margin-top:10px; max-width:280px; line-height:1.6; font-weight:300; }
+  .footer-links { display:flex; gap:80px; }
+  .footer-col h5 { color:white; font-weight:600; font-size:0.85rem; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:16px; }
+  .footer-col ul { list-style:none; }
+  .footer-col ul li { margin-bottom:10px; }
+  .footer-col ul a { color:rgba(255,255,255,0.4); text-decoration:none; font-size:0.95rem; transition:color 0.2s; font-weight:300; }
+  .footer-col ul a:hover { color:white; }
+  .footer-bottom { display:flex; justify-content:space-between; align-items:center; }
+  .footer-bottom p { color:rgba(255,255,255,0.25); font-size:0.85rem; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(30px);} to{opacity:1;transform:translateY(0);} }
+  @keyframes fadeIn  { from{opacity:0;} to{opacity:1;} }
+  @keyframes scrollPulse { 0%,100%{transform:scaleX(1);opacity:1;} 50%{transform:scaleX(1.4);opacity:0.6;} }
+  .reveal { opacity:0; transform:translateY(40px); transition:opacity 0.7s ease,transform 0.7s ease; }
+  .reveal.visible { opacity:1; transform:translateY(0); }
+  .reveal-delay-1{transition-delay:0.1s;} .reveal-delay-2{transition-delay:0.2s;} .reveal-delay-3{transition-delay:0.3s;}
+
+  body.large-text { font-size:1.12em; }
+  body.large-text .hero-subtitle { font-size:1.35rem; }
+  body.large-text .step-card p, body.large-text .event-body p, body.large-text .problem-card p { font-size:1.1rem; }
+
+  @media(max-width:960px){
+    .top-bar,nav{padding:10px 20px;}
+    .nav-links{display:none;}
+    .hero{grid-template-columns:1fr;}
+    .hero-right{display:none;}
+    .hero-left{padding:60px 28px;}
+    .section-problem,.section-join{grid-template-columns:1fr;gap:40px;padding:60px 28px;}
+    .section-how,.section-events{padding:80px 28px;}
+    .steps-grid,.events-grid{grid-template-columns:1fr;}
+    .stats-strip{grid-template-columns:1fr 1fr;padding:40px 28px;}
+    .footer-top{flex-direction:column;gap:40px;}
+    .footer-links{gap:40px;}
+    footer{padding:48px 28px 32px;}
+    .events-header{flex-direction:column;align-items:flex-start;gap:12px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="lang-toggle">
+    <button class="lang-btn active" id="btn-es" onclick="setLang('es')">ES</button>
+    <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+  </div>
+  <div class="top-bar-right">
+    <span class="a11y-label" id="size-label">Texto:</span>
+    <button class="a11y-btn" onclick="document.body.classList.remove('large-text');document.getElementById('btn-large').classList.remove('active')">A</button>
+    <button class="a11y-btn" id="btn-large" onclick="document.body.classList.toggle('large-text');this.classList.toggle('active')">A+</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">SEGOV<span>(IE)</span></div>
+  <ul class="nav-links">
+    <li><a href="#eventos"       data-t="nav_events">Eventos</a></li>
+    <li><a href="#como-funciona" data-t="nav_how">Cómo funciona</a></li>
+    <li><a href="#unete"         data-t="nav_about">Sobre nosotros</a></li>
+    <li><a href="#unete" class="nav-cta" data-t="nav_join">Únete gratis</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Segovia × IE University</p>
+    <h1 class="hero-title">
+      <span data-t="hero_line1">Dos mundos.</span><br>
+      <span class="accent" data-t="hero_line2">Una ciudad.</span>
+    </h1>
+    <p class="hero-subtitle" data-t="hero_sub">Conectamos a los segovianos con los estudiantes de IE para aprender idiomas, compartir cultura y hacer de Segovia un hogar para todos.</p>
+    <div class="hero-buttons">
+      <a href="#eventos" class="btn-primary" data-t="hero_cta1">Ver eventos →</a>
+      <a href="#como-funciona" class="btn-secondary" data-t="hero_cta2">Cómo funciona</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-image-container">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Segovia_-_Acueducto_02.jpg/1280px-Segovia_-_Acueducto_02.jpg" alt="Acueducto de Segovia" />
+      <div class="hero-image-overlay"></div>
+    </div>
+    <div class="hero-stamp">
+      <span class="stamp-num">+3K</span>
+      <span data-t="stamp">estudiantes en Segovia</span>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span class="scroll-line"></span>
+    <span data-t="scroll">Descubre más</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat-item reveal"><div class="stat-number">3.000+</div><div class="stat-label" data-t="stat1">Estudiantes IE</div></div>
+  <div class="stat-item reveal reveal-delay-1"><div class="stat-number">54.000</div><div class="stat-label" data-t="stat2">Habitantes locales</div></div>
+  <div class="stat-item reveal reveal-delay-2"><div class="stat-number">+60%</div><div class="stat-label" data-t="stat3">Subida del alquiler</div></div>
+  <div class="stat-item reveal reveal-delay-3"><div class="stat-number">18</div><div class="stat-label" data-t="stat4">Entrevistas realizadas</div></div>
+</div>
+
+<!-- PROBLEM -->
+<section class="section-problem">
+  <div>
+    <span class="section-label" data-t="prob_label">El problema</span>
+    <h2 class="section-title light reveal" data-t="prob_title">Dos grupos.<br>Cero conversación.</h2>
+  </div>
+  <div class="problem-right">
+    <div class="problem-card reveal"><p data-t="prob1"><strong>Los segovianos</strong> sienten que la ciudad ya no es solo suya. El ruido, los alquileres disparados y la falta de contacto real generan frustración.</p></div>
+    <div class="problem-card reveal reveal-delay-1"><p data-t="prob2"><strong>Los estudiantes de IE</strong> viven en Segovia pero no se sienten bienvenidos. Se van sin haber conocido de verdad la ciudad ni a su gente.</p></div>
+    <div class="problem-card reveal reveal-delay-2"><p data-t="prob3"><strong>Ambos lados</strong> quieren conectar, pero nadie da el primer paso. SEGOV(IE) es ese primer paso.</p></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section-how" id="como-funciona">
+  <div class="section-header">
+    <span class="section-label" data-t="how_label">Cómo funciona</span>
+    <h2 class="section-title dark reveal" data-t="how_title">Simple. Cercano. Gratuito.</h2>
+    <p class="reveal" data-t="how_sub">Sin tecnicismos. Sin complicaciones. Solo personas de Segovia encontrándose.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <span class="step-number">1</span><span class="step-icon">📋</span>
+      <h3 data-t="step1_title">Regístrate</h3>
+      <p data-t="step1_body">Crea tu perfil en menos de 2 minutos. Elige si eres local o estudiante y qué idiomas quieres practicar o enseñar.</p>
+    </div>
+    <div class="step-card reveal reveal-delay-1">
+      <span class="step-number">2</span><span class="step-icon">🎉</span>
+      <h3 data-t="step2_title">Descubre eventos</h3>
+      <p data-t="step2_body">Explora el calendario de encuentros: paseos por el casco histórico, intercambios de idiomas, cenas en restaurantes locales y más.</p>
+    </div>
+    <div class="step-card reveal reveal-delay-2">
+      <span class="step-number">3</span><span class="step-icon">🤝</span>
+      <h3 data-t="step3_title">Conéctate</h3>
+      <p data-t="step3_body">Asiste, conoce gente nueva y gana puntos por cada encuentro. Cuanto más participes, más recompensas consigues.</p>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section class="section-events" id="eventos">
+  <div class="events-header">
+    <div>
+      <span class="section-label" data-t="ev_label">Próximos eventos</span>
+      <h2 class="section-title dark" data-t="ev_title">Qué pasa esta semana</h2>
+    </div>
+    <a href="#" data-t="ev_all">Ver todos los eventos →</a>
+  </div>
+  <div class="events-grid">
+    <!-- Event 1 -->
+    <div class="event-card reveal">
+      <div class="event-header-bar" style="background:var(--red);">
+        <span class="event-date" data-t="e1_date">Sáb, 29 Mar · 11:00</span>
+        <span class="event-badge" data-t="e1_badge">Idiomas</span>
+      </div>
+      <div class="event-body">
+        <h3 data-t="e1_title">Intercambio de idiomas en el Alcázar</h3>
+        <p data-t="e1_body">Practica español o inglés con una pareja local o estudiante. Café incluido, buenas vistas garantizadas.</p>
+        <div class="event-meta">
+          <span data-t="e1_loc">📍 Café del Alcázar</span>
+          <span data-t="e1_spots_meta">👥 12 plazas</span>
+        </div>
+      </div>
+      <div class="event-footer">
+        <span class="event-spots" data-t="e1_left">Quedan <strong>5 plazas</strong></span>
+        <button class="event-join-btn" data-t="join_btn">Apuntarse</button>
+      </div>
+    </div>
+    <!-- Event 2 -->
+    <div class="event-card reveal reveal-delay-1">
+      <div class="event-header-bar" style="background:#1A1A18;">
+        <span class="event-date" data-t="e2_date">Dom, 30 Mar · 12:00</span>
+        <span class="event-badge" data-t="e2_badge">Gastronomía</span>
+      </div>
+      <div class="event-body">
+        <h3 data-t="e2_title">Cocina segoviana con familia local</h3>
+        <p data-t="e2_body">Aprende a preparar cochinillo y judiones con una familia segoviana. Comer juntos es la mejor forma de conocerse.</p>
+        <div class="event-meta">
+          <span data-t="e2_loc">📍 Barrio de San Millán</span>
+          <span data-t="e2_spots_meta">👥 8 plazas</span>
+        </div>
+      </div>
+      <div class="event-footer">
+        <span class="event-spots" data-t="e2_left">Quedan <strong>3 plazas</strong></span>
+        <button class="event-join-btn" data-t="join_btn">Apuntarse</button>
+      </div>
+    </div>
+    <!-- Event 3 -->
+    <div class="event-card reveal reveal-delay-2">
+      <div class="event-header-bar" style="background:var(--gold);">
+        <span class="event-date" data-t="e3_date">Lun, 31 Mar · 18:30</span>
+        <span class="event-badge" data-t="e3_badge">Deporte</span>
+      </div>
+      <div class="event-body">
+        <h3 data-t="e3_title">Ruta por las murallas</h3>
+        <p data-t="e3_body">Caminata guiada por las murallas medievales de Segovia. Mezcla de vecinos y estudiantes para ver la ciudad con nuevos ojos.</p>
+        <div class="event-meta">
+          <span data-t="e3_loc">📍 Puerta de San Andrés</span>
+          <span data-t="e3_spots_meta">👥 20 plazas</span>
+        </div>
+      </div>
+      <div class="event-footer">
+        <span class="event-spots" data-t="e3_left">Quedan <strong>11 plazas</strong></span>
+        <button class="event-join-btn" data-t="join_btn">Apuntarse</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section class="section-join" id="unete">
+  <div class="join-left">
+    <span class="section-label" data-t="join_label">Únete</span>
+    <h2 class="section-title light reveal" data-t="join_title">¿Eres vecino<br>o estudiante?</h2>
+    <p class="reveal" data-t="join_sub">SEGOV(IE) es para todos. Tanto si llevas toda la vida en Segovia como si acabas de llegar, tienes un sitio aquí.</p>
+    <div class="join-type-grid reveal">
+      <div class="join-card">
+        <span class="join-card-icon">🏠</span>
+        <h4 data-t="card_local_title">Soy de Segovia</h4>
+        <p data-t="card_local_body">Comparte tu ciudad, aprende inglés y conoce jóvenes de todo el mundo.</p>
+      </div>
+      <div class="join-card">
+        <span class="join-card-icon">🎓</span>
+        <h4 data-t="card_student_title">Soy estudiante IE</h4>
+        <p data-t="card_student_body">Aprende español real, descubre la ciudad auténtica y siéntete en casa.</p>
+      </div>
+    </div>
+  </div>
+  <div class="join-right reveal">
+    <h3 data-t="form_title">Regístrate gratis</h3>
+    <p data-t="form_sub">Empieza a participar en eventos esta semana</p>
+    <div class="form-group">
+      <label data-t="form_name">Nombre completo</label>
+      <input type="text" id="f-name" placeholder="María García" />
+    </div>
+    <div class="form-group">
+      <label data-t="form_email">Correo electrónico</label>
+      <input type="email" id="f-email" placeholder="maria@ejemplo.com" />
+    </div>
+    <div class="form-group">
+      <label data-t="form_iam">Soy...</label>
+      <select id="f-type">
+        <option value="" data-t="form_select">Selecciona una opción</option>
+        <option value="local" data-t="form_opt_local">Vecino de Segovia</option>
+        <option value="student" data-t="form_opt_student">Estudiante de IE University</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label data-t="form_lang">Me gustaría practicar...</label>
+      <select id="f-lang">
+        <option value="" data-t="form_lang_select">Selecciona un idioma</option>
+        <option value="spanish" data-t="form_lang_es">Español</option>
+        <option value="english" data-t="form_lang_en">Inglés</option>
+        <option value="both"    data-t="form_lang_both">Los dos</option>
+      </select>
+    </div>
+    <button class="form-submit" data-t="form_submit" onclick="handleSignup()">Quiero participar →</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="nav-logo">SEGOV<span>(IE)</span></div>
+      <p data-t="footer_tagline">Uniendo a los vecinos de Segovia con los estudiantes de IE University desde 2025.</p>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <h5 data-t="footer_col1">Plataforma</h5>
+        <ul>
+          <li><a href="#" data-t="nav_events">Eventos</a></li>
+          <li><a href="#" data-t="nav_how">Cómo funciona</a></li>
+          <li><a href="#" data-t="footer_rewards">Recompensas</a></li>
+          <li><a href="#" data-t="footer_safety">Seguridad</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h5 data-t="footer_col2">Proyecto</h5>
+        <ul>
+          <li><a href="#" data-t="nav_about">Sobre nosotros</a></li>
+          <li><a href="#">IE University</a></li>
+          <li><a href="#" data-t="footer_city">Ayuntamiento</a></li>
+          <li><a href="#" data-t="footer_contact">Contacto</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p data-t="footer_copy">© 2025 SEGOV(IE) · Proyecto de Entrepreneurial Mindset · IE University Segovia</p>
+    <p style="color:rgba(255,255,255,0.2);font-size:0.8rem;">Grupo 4</p>
+  </div>
+</footer>
+
+<script>
+// ── TRANSLATIONS ─────────────────────────────────────────────────────────────
+const T = {
+  es: {
+    nav_events:'Eventos', nav_how:'Cómo funciona', nav_about:'Sobre nosotros', nav_join:'Únete gratis',
+    hero_line1:'Dos mundos.', hero_line2:'Una ciudad.',
+    hero_sub:'Conectamos a los segovianos con los estudiantes de IE para aprender idiomas, compartir cultura y hacer de Segovia un hogar para todos.',
+    hero_cta1:'Ver eventos →', hero_cta2:'Cómo funciona',
+    stamp:'estudiantes en Segovia', scroll:'Descubre más',
+    stat1:'Estudiantes IE', stat2:'Habitantes locales', stat3:'Subida del alquiler', stat4:'Entrevistas realizadas',
+    prob_label:'El problema', prob_title:'Dos grupos.<br>Cero conversación.',
+    prob1:'<strong>Los segovianos</strong> sienten que la ciudad ya no es solo suya. El ruido, los alquileres disparados y la falta de contacto real generan frustración.',
+    prob2:'<strong>Los estudiantes de IE</strong> viven en Segovia pero no se sienten bienvenidos. Se van sin haber conocido de verdad la ciudad ni a su gente.',
+    prob3:'<strong>Ambos lados</strong> quieren conectar, pero nadie da el primer paso. SEGOV(IE) es ese primer paso.',
+    how_label:'Cómo funciona', how_title:'Simple. Cercano. Gratuito.', how_sub:'Sin tecnicismos. Sin complicaciones. Solo personas de Segovia encontrándose.',
+    step1_title:'Regístrate', step1_body:'Crea tu perfil en menos de 2 minutos. Elige si eres local o estudiante y qué idiomas quieres practicar o enseñar.',
+    step2_title:'Descubre eventos', step2_body:'Explora el calendario de encuentros: paseos por el casco histórico, intercambios de idiomas, cenas en restaurantes locales y más.',
+    step3_title:'Conéctate', step3_body:'Asiste, conoce gente nueva y gana puntos por cada encuentro. Cuanto más participes, más recompensas consigues.',
+    ev_label:'Próximos eventos', ev_title:'Qué pasa esta semana', ev_all:'Ver todos los eventos →',
+    e1_date:'Sáb, 29 Mar · 11:00', e1_badge:'Idiomas', e1_title:'Intercambio de idiomas en el Alcázar', e1_body:'Practica español o inglés con una pareja local o estudiante. Café incluido, buenas vistas garantizadas.', e1_loc:'📍 Café del Alcázar', e1_spots_meta:'👥 12 plazas', e1_left:'Quedan <strong>5 plazas</strong>',
+    e2_date:'Dom, 30 Mar · 12:00', e2_badge:'Gastronomía', e2_title:'Cocina segoviana con familia local', e2_body:'Aprende a preparar cochinillo y judiones con una familia segoviana. Comer juntos es la mejor forma de conocerse.', e2_loc:'📍 Barrio de San Millán', e2_spots_meta:'👥 8 plazas', e2_left:'Quedan <strong>3 plazas</strong>',
+    e3_date:'Lun, 31 Mar · 18:30', e3_badge:'Deporte', e3_title:'Ruta por las murallas', e3_body:'Caminata guiada por las murallas medievales de Segovia. Mezcla de vecinos y estudiantes para ver la ciudad con nuevos ojos.', e3_loc:'📍 Puerta de San Andrés', e3_spots_meta:'👥 20 plazas', e3_left:'Quedan <strong>11 plazas</strong>',
+    join_btn:'Apuntarse',
+    join_label:'Únete', join_title:'¿Eres vecino<br>o estudiante?', join_sub:'SEGOV(IE) es para todos. Tanto si llevas toda la vida en Segovia como si acabas de llegar, tienes un sitio aquí.',
+    card_local_title:'Soy de Segovia', card_local_body:'Comparte tu ciudad, aprende inglés y conoce jóvenes de todo el mundo.',
+    card_student_title:'Soy estudiante IE', card_student_body:'Aprende español real, descubre la ciudad auténtica y siéntete en casa.',
+    form_title:'Regístrate gratis', form_sub:'Empieza a participar en eventos esta semana',
+    form_name:'Nombre completo', form_email:'Correo electrónico', form_iam:'Soy...', form_select:'Selecciona una opción',
+    form_opt_local:'Vecino de Segovia', form_opt_student:'Estudiante de IE University',
+    form_lang:'Me gustaría practicar...', form_lang_select:'Selecciona un idioma', form_lang_es:'Español', form_lang_en:'Inglés', form_lang_both:'Los dos',
+    form_submit:'Quiero participar →',
+    footer_tagline:'Uniendo a los vecinos de Segovia con los estudiantes de IE University desde 2025.',
+    footer_col1:'Plataforma', footer_col2:'Proyecto', footer_rewards:'Recompensas', footer_safety:'Seguridad', footer_city:'Ayuntamiento', footer_contact:'Contacto',
+    footer_copy:'© 2025 SEGOV(IE) · Proyecto de Entrepreneurial Mindset · IE University Segovia',
+    size_label:'Texto:'
+  },
+  en: {
+    nav_events:'Events', nav_how:'How it works', nav_about:'About us', nav_join:'Join free',
+    hero_line1:'Two worlds.', hero_line2:'One city.',
+    hero_sub:'We connect Segovians with IE students to learn languages, share culture, and make Segovia feel like home for everyone.',
+    hero_cta1:'See events →', hero_cta2:'How it works',
+    stamp:'students in Segovia', scroll:'Discover more',
+    stat1:'IE Students', stat2:'Local residents', stat3:'Rent increase', stat4:'Interviews conducted',
+    prob_label:'The problem', prob_title:'Two groups.<br>Zero conversation.',
+    prob1:'<strong>Segovians</strong> feel the city no longer belongs to them. Noise, soaring rents, and the lack of real contact are causing frustration.',
+    prob2:'<strong>IE students</strong> live in Segovia but don\'t feel welcome. They leave without ever truly knowing the city or its people.',
+    prob3:'<strong>Both sides</strong> want to connect, but nobody takes the first step. SEGOV(IE) is that first step.',
+    how_label:'How it works', how_title:'Simple. Personal. Free.', how_sub:'No jargon. No complications. Just people from Segovia coming together.',
+    step1_title:'Sign up', step1_body:'Create your profile in under 2 minutes. Choose whether you\'re a local or a student and which languages you want to practice or teach.',
+    step2_title:'Discover events', step2_body:'Browse the events calendar: walks through the historic centre, language exchanges, dinners at local restaurants, and more.',
+    step3_title:'Connect', step3_body:'Attend, meet new people, and earn points for every event. The more you participate, the more rewards you unlock.',
+    ev_label:'Upcoming events', ev_title:'What\'s on this week', ev_all:'See all events →',
+    e1_date:'Sat, 29 Mar · 11:00', e1_badge:'Languages', e1_title:'Language exchange at the Alcázar', e1_body:'Practice Spanish or English with a local or student partner. Coffee included, great views guaranteed.', e1_loc:'📍 Café del Alcázar', e1_spots_meta:'👥 12 spots', e1_left:'<strong>5 spots</strong> left',
+    e2_date:'Sun, 30 Mar · 12:00', e2_badge:'Food', e2_title:'Segovian cooking with a local family', e2_body:'Learn to cook cochinillo and judiones with a local family. Eating together is the best way to get to know each other.', e2_loc:'📍 San Millán neighbourhood', e2_spots_meta:'👥 8 spots', e2_left:'<strong>3 spots</strong> left',
+    e3_date:'Mon, 31 Mar · 18:30', e3_badge:'Sport', e3_title:'Walk along the city walls', e3_body:'A guided walk along Segovia\'s medieval walls. A mix of locals and students to see the city through fresh eyes.', e3_loc:'📍 San Andrés Gate', e3_spots_meta:'👥 20 spots', e3_left:'<strong>11 spots</strong> left',
+    join_btn:'Join',
+    join_label:'Join us', join_title:'Are you a local<br>or a student?', join_sub:'SEGOV(IE) is for everyone. Whether you\'ve lived in Segovia all your life or just arrived, there\'s a place for you here.',
+    card_local_title:'I\'m from Segovia', card_local_body:'Share your city, learn English and meet young people from all over the world.',
+    card_student_title:'I\'m an IE student', card_student_body:'Learn real Spanish, discover the authentic city and feel at home.',
+    form_title:'Sign up for free', form_sub:'Start joining events this week',
+    form_name:'Full name', form_email:'Email address', form_iam:'I am...', form_select:'Select an option',
+    form_opt_local:'A Segovian local', form_opt_student:'An IE University student',
+    form_lang:'I\'d like to practice...', form_lang_select:'Select a language', form_lang_es:'Spanish', form_lang_en:'English', form_lang_both:'Both',
+    form_submit:'I want to join →',
+    footer_tagline:'Bringing together Segovia locals and IE University students since 2025.',
+    footer_col1:'Platform', footer_col2:'Project', footer_rewards:'Rewards', footer_safety:'Safety', footer_city:'City Hall', footer_contact:'Contact',
+    footer_copy:'© 2025 SEGOV(IE) · Entrepreneurial Mindset Project · IE University Segovia',
+    size_label:'Text size:'
+  }
+};
+
+let currentLang = 'es';
+
+function setLang(lang) {
+  if (lang === currentLang) return;
+  currentLang = lang;
+  const t = T[lang];
+
+  // Button states
+  document.getElementById('btn-es').classList.toggle('active', lang === 'es');
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+  // Update all [data-t] elements
+  document.querySelectorAll('[data-t]').forEach(el => {
+    const key = el.getAttribute('data-t');
+    if (!t[key]) return;
+    if (el.tagName === 'OPTION') {
+      el.textContent = t[key];
+    } else {
+      el.innerHTML = t[key];
+    }
+  });
+
+  // Size label
+  document.getElementById('size-label').textContent = t.size_label;
+
+  // html lang
+  document.documentElement.lang = lang;
+
+  // Subtle flash transition
+  document.body.style.opacity = '0.88';
+  setTimeout(() => { document.body.style.opacity = '1'; document.body.style.transition = 'opacity 0.2s'; }, 120);
+}
+
+// ── SIGNUP ───────────────────────────────────────────────────────────────────
+function handleSignup() {
+  const name  = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  const type  = document.getElementById('f-type').value;
+  if (!name || !email || !type) {
+    alert(currentLang === 'es' ? 'Por favor, rellena todos los campos obligatorios.' : 'Please fill in all required fields.');
+    return;
+  }
+  const label = currentLang === 'es'
+    ? (type === 'local' ? 'vecino de Segovia' : 'estudiante de IE')
+    : (type === 'local' ? 'a Segovian local'  : 'an IE student');
+  alert(currentLang === 'es'
+    ? `¡Bienvenido/a, ${name}! 🎉\n\nTe has registrado como ${label}. Pronto recibirás un email con los próximos eventos.`
+    : `Welcome, ${name}! 🎉\n\nYou've signed up as ${label}. You'll receive an email soon with upcoming events.`);
+}
+
+// ── SCROLL REVEAL ────────────────────────────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
